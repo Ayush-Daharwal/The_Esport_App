@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - GameHive</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/contact.css">
+
+  <!-- Web3 Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.5.2/dist/web3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@walletconnect/web3-provider@1.7.1/dist/umd/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+  <style>
+    /* Updated Contact Page Styles */
+    .contact-hero {
+      background: url('./assets/images/hero-banner-bg.png') center/cover no-repeat;
+      padding: 120px 0 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 70, 85, 0.9) 0%, rgba(26, 26, 26, 0.9) 100%);
+      z-index: 1;
+    }
+
+    .contact-hero .container {
+      position: relative;
+      z-index: 2;
+    }
+
+    .contact-hero h1 {
+      font-size: 4.5rem;
+      color: #fff;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px rgba(255, 70, 85, 0.5);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 20px rgba(255, 70, 85, 0.5);
+      }
+      to {
+        text-shadow: 0 0 30px rgba(255, 70, 85, 0.8);
+      }
+    }
+
+    .contact-hero p {
+      font-size: 1.4rem;
+      color: #fff;
+      max-width: 800px;
+      margin: 0 auto;
+      opacity: 0.9;
+    }
+
+    .contact-sections {
+      padding: 80px 0;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      position: relative;
+    }
+
+    .contact-sections::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('./assets/images/pattern.png') repeat;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .contact-section {
+      margin-bottom: 80px;
+      position: relative;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+      color: #fff;
+      margin-bottom: 40px;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 15px;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #ff4655 0%, transparent 100%);
+    }
+
+    .info-card {
+      background: rgba(255, 70, 85, 0.1);
+      padding: 30px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 70, 85, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .info-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 70, 85, 0.15);
+      border-color: rgba(255, 70, 85, 0.3);
+    }
+
+    .contact-form {
+      background: rgba(26, 26, 26, 0.8);
+      padding: 40px;
+      border-radius: 12px;
+      max-width: 800px;
+      margin: 0 auto;
+      border: 1px solid rgba(255, 70, 85, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 15px;
+      background: rgba(42, 42, 42, 0.8);
+      border: 1px solid rgba(255, 70, 85, 0.2);
+      border-radius: 8px;
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #ff4655;
+      box-shadow: 0 0 10px rgba(255, 70, 85, 0.3);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #ff4655 0%, #ff6b76 100%);
+      color: white;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 70, 85, 0.4);
+    }
+
+    /* Updated FAQ Styles */
+    .faq-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: rgba(26, 26, 26, 0.8);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 70, 85, 0.2);
+      overflow: hidden;
+    }
+
+    .faq-question-header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .faq-question-header:hover {
+      background: rgba(255, 70, 85, 0.1);
+    }
+
+    .faq-question {
+      color: #fff;
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .faq-arrow {
+      color: #ff4655;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-answer-container {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .faq-answer {
+      color: #aaa;
+      padding: 0 20px 20px;
+    }
+
+    .faq-item.active .faq-arrow {
+      transform: rotate(180deg);
+    }
+
+    .faq-item.active .faq-answer-container {
+      max-height: 500px;
+    }
+
+    /* Chat Widget Update */
+    .chat-widget {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, #ff4655 0%, #ff6b76 100%);
+      color: white;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(255, 70, 85, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .chat-widget:hover {
+      transform: scale(1.1) rotate(15deg);
+    }
+
+    .chat-widget ion-icon {
+      font-size: 24px;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-10px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    /* Particle Effect */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+  </style>
+</head>
+
+<body id="top">
+  <!-- Header -->
+  <header class="header active" data-header>
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="./assets/images/logo.svg" width="110" height="53" alt="GameHive home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+        <ul class="navbar-list">
+          <li class="navbar-item">
+            <a href="index.html" class="navbar-link" data-nav-link>home</a>
+          </li>
+          <li class="navbar-item">
+            <a href="index.html#tournament" class="navbar-link" data-nav-link>tournament</a>
+          </li>
+          <li class="navbar-item">
+            <a href="news.html" class="navbar-link" data-nav-link>news</a>
+          </li>
+          <li class="navbar-item">
+            <a href="contact.html" class="navbar-link" data-nav-link>contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <a href="#" class="btn" data-btn id="loginBtn">Login</a>
+
+      <button class="nav-toggle-btn" aria-label="toggle menu" data-nav-toggler>
+        <span class="line line-1"></span>
+        <span class="line line-2"></span>
+        <span class="line line-3"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="contact-hero">
+    <div class="container">
+      <h1>Contact Us</h1>
+      <p>Welcome to GameHive, the ultimate destination for esports enthusiasts and gaming communities worldwide! We're here to help you with any questions or concerns.</p>
+    </div>
+  </section>
+
+  <!-- Contact Sections -->
+  <section class="contact-sections">
+    <div class="container">
+      <!-- About Us Section -->
+      <div class="contact-section">
+        <h2 class="section-title">About Us</h2>
+        <div class="info-card">
+          <p>Welcome to GameHive, the ultimate destination for esports enthusiasts and gaming communities worldwide! We are a cutting-edge platform dedicated to revolutionizing the esports experience by offering seamless tournament hosting, game server solutions, and event management services.</p>
+          <p>Whether you're a casual gamer, a professional team, or an event organizer, our platform is designed to empower you with tools to create unforgettable gaming moments. Join us as we redefine the future of esports for billions of players globally!</p>
+        </div>
+      </div>
+
+      <!-- Contact Information Section -->
+      <div class="contact-section">
+        <h2 class="section-title">Contact Information</h2>
+        <div class="contact-info-grid">
+          <div class="info-card">
+            <h3>Phone Support</h3>
+            <p>📞 +1 (234) 567-8910</p>
+            <p>Available 24/7 for customer support and inquiries</p>
+          </div>
+          <div class="info-card">
+            <h3>Email</h3>
+            <p>📧 support@gamehive.com</p>
+            <p>For general queries and business partnerships</p>
+          </div>
+          <div class="info-card">
+            <h3>Social Media</h3>
+            <p>Follow us for updates and news:</p>
+            <div class="social-links">
+              <a href="#" class="social-link">
+                <ion-icon name="logo-instagram"></ion-icon>
+              </a>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-twitter"></ion-icon>
+              </a>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-discord"></ion-icon>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form Section -->
+      <div class="contact-section">
+        <h2 class="section-title">Get in Touch</h2>
+        <form class="contact-form" id="contactForm">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject" required>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <div class="form-group">
+            <div class="g-recaptcha" data-sitekey="YOUR_RECAPTCHA_SITE_KEY"></div>
+          </div>
+          <button type="submit" class="btn-submit">Send Message</button>
+        </form>
+      </div>
+
+      <!-- FAQ Section -->
+      <div class="contact-section">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="faq-grid">
+          <!-- FAQ items will be dynamically added here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chat Widget -->
+  <div class="chat-widget" id="chatWidget">
+    <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="section footer-top">
+      <div class="container">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <img src="./assets/images/logo.svg" width="150" height="73" loading="lazy" alt="GameHive logo">
+          </a>
+          <p class="footer-text">
+            Join us as we redefine the future of esports for billions of players globally!
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <p class="copyright">
+          &copy; 2023 GameHive. All Rights Reserved.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top Button -->
+  <a href="#top" class="back-top-btn" aria-label="back to top" data-back-top-btn>
+    <ion-icon name="arrow-up-outline" aria-hidden="true"></ion-icon>
+  </a>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" data-cursor></div>
+
+  <!-- Scripts -->
+  <script src="./assets/js/script.js"></script>
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+  <!-- Add this right after the body tag -->
+  <div class="particles" id="particles-js"></div>
+
+  <script>
+    // Contact Form Handling
+    const contactForm = document.getElementById('contactForm');
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(contactForm);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        // Get reCAPTCHA token
+        const recaptchaToken = await grecaptcha.execute('YOUR_RECAPTCHA_SITE_KEY', {action: 'submit'});
+        
+        // Add reCAPTCHA token to form data
+        data.recaptchaToken = recaptchaToken;
+        
+        // Send data to backend
+        const response = await fetch('http://localhost:3000/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Thank you for your message! We will get back to you soon.');
+          contactForm.reset();
+        } else {
+          throw new Error(result.error || 'Failed to send message');
+        }
+      } catch (error) {
+        console.error('Error submitting form:', error);
+        alert('There was an error submitting your message. Please try again.');
+      }
+    });
+
+    // Updated FAQ functionality
+    function createFAQItem(faq) {
+      return `
+        <div class="faq-item">
+          <div class="faq-question-header">
+            <h3 class="faq-question">${faq.question}</h3>
+            <ion-icon name="chevron-down-outline" class="faq-arrow"></ion-icon>
+          </div>
+          <div class="faq-answer-container">
+            <p class="faq-answer">${faq.answer}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Load FAQs from backend
+    async function loadFAQs() {
+      try {
+        const response = await fetch('http://localhost:3000/api/faq');
+        const faqs = await response.json();
+        
+        const faqGrid = document.querySelector('.faq-grid');
+        faqGrid.innerHTML = faqs.map(createFAQItem).join('');
+        
+        // Add click handlers
+        document.querySelectorAll('.faq-question-header').forEach(header => {
+          header.addEventListener('click', () => {
+            const faqItem = header.parentElement;
+            faqItem.classList.toggle('active');
+          });
+        });
+      } catch (error) {
+        console.error('Error loading FAQs:', error);
+      }
+    }
+
+    // Load FAQs when page loads
+    document.addEventListener('DOMContentLoaded', loadFAQs);
+
+    // Chat Widget
+    const chatWidget = document.getElementById('chatWidget');
+    chatWidget.addEventListener('click', () => {
+      // Here you would typically open a chat interface
+      // For now, we'll just show an alert
+      alert('Chat support is coming soon! In the meantime, please use our other contact methods.');
+    });
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+
+    // Initialize particles
+    particlesJS('particles-js',
+      {
+        "particles": {
+          "number": {
+            "value": 80,
+            "density": {
+              "enable": true,
+              "value_area": 800
+            }
+          },
+          "color": {
+            "value": "#ff4655"
+          },
+          "shape": {
+            "type": "circle"
+          },
+          "opacity": {
+            "value": 0.5,
+            "random": false
+          },
+          "size": {
+            "value": 3,
+            "random": true
+          },
+          "line_linked": {
+            "enable": true,
+            "distance": 150,
+            "color": "#ff4655",
+            "opacity": 0.4,
+            "width": 1
+          },
+          "move": {
+            "enable": true,
+            "speed": 6,
+            "direction": "none",
+            "random": false,
+            "straight": false,
+            "out_mode": "out",
+            "bounce": false
+          }
+        },
+        "interactivity": {
+          "detect_on": "canvas",
+          "events": {
+            "onhover": {
+              "enable": true,
+              "mode": "repulse"
+            },
+            "onclick": {
+              "enable": true,
+              "mode": "push"
+            },
+            "resize": true
+          }
+        },
+        "retina_detect": true
+      }
+    );
+  </script>
+</body>
+
+</html> 

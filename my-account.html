@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - GameHive</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+  
+  <!-- GSAP for Advanced Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --primary-color: #ff4655;
+      --secondary-color: #0ff;
+      --background-dark: #0a0a0a;
+      --text-color: #fff;
+      --neon-glow: 0 0 10px var(--primary-color),
+                   0 0 20px var(--primary-color),
+                   0 0 30px var(--primary-color);
+    }
+
+    body {
+      background: var(--background-dark);
+      color: var(--text-color);
+      margin: 0;
+      overflow-x: hidden;
+      font-family: 'Oxanium', sans-serif;
+    }
+
+    /* Account Page Layout */
+    .account-container {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 30px;
+      max-width: 1400px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Sidebar Styles */
+    .account-sidebar {
+      background: rgba(26, 26, 26, 0.8);
+      border-radius: 15px;
+      padding: 30px;
+      height: fit-content;
+      border: 1px solid rgba(255, 70, 85, 0.3);
+      box-shadow: 0 0 20px rgba(255, 70, 85, 0.2);
+    }
+
+    .profile-card {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .profile-avatar-large {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      border: 3px solid var(--primary-color);
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .profile-avatar-large img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-edit-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .profile-avatar-large:hover .avatar-edit-overlay {
+      opacity: 1;
+    }
+
+    .avatar-edit-icon {
+      color: white;
+      font-size: 30px;
+    }
+
+    .profile-name {
+      font-family: 'Russo One', sans-serif;
+      font-size: 1.5rem;
+      margin-bottom: 5px;
+      color: var(--primary-color);
+    }
+
+    .profile-email {
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 20px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-menu-item {
+      margin-bottom: 10px;
+    }
+
+    .sidebar-menu-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 8px;
+      color: #fff;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-menu-link:hover,
+    .sidebar-menu-link.active {
+      background: rgba(255, 70, 85, 0.1);
+      color: var(--primary-color);
+    }
+
+    .sidebar-menu-link ion-icon {
+      font-size: 20px;
+    }
+
+    /* Main Content Styles */
+    .account-content {
+      background: rgba(26, 26, 26, 0.8);
+      border-radius: 15px;
+      padding: 30px;
+      border: 1px solid rgba(255, 70, 85, 0.3);
+      box-shadow: 0 0 20px rgba(255, 70, 85, 0.2);
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 70, 85, 0.2);
+    }
+
+    .content-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 1.8rem;
+      color: #fff;
+      margin: 0;
+    }
+
+    .content-section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+
+    /* Profile Form Styles */
+    .profile-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 70, 85, 0.3);
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Oxanium', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(255, 70, 85, 0.2);
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #ff5f6d;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    /* Tournament History Styles */
+    .tournament-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .tournament-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 100px 1fr auto;
+      gap: 20px;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .tournament-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-5px);
+    }
+
+    .tournament-image {
+      width: 100px;
+      height: 100px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .tournament-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .tournament-info h3 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+
+    .tournament-meta {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+    }
+
+    .tournament-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tournament-meta ion-icon {
+      color: var(--primary-color);
+    }
+
+    .tournament-status {
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-upcoming {
+      background: rgba(0, 255, 255, 0.1);
+      color: #0ff;
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 0, 0.1);
+      color: #0f0;
+    }
+
+    .status-ongoing {
+      background: rgba(255, 165, 0, 0.1);
+      color: #ffa500;
+    }
+
+    /* Avatar Gallery Styles */
+    .avatar-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .avatar-option {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.05);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 10px rgba(255, 70, 85, 0.5);
+    }
+
+    .avatar-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-upload {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 25px;
+      background: transparent;
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .upload-btn:hover {
+      background: rgba(255, 70, 85, 0.1);
+    }
+
+    .upload-btn ion-icon {
+      font-size: 20px;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 992px) {
+      .account-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .profile-form {
+        grid-template-columns: 1fr;
+      }
+
+      .tournament-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .tournament-image {
+        margin: 0 auto;
+      }
+
+      .tournament-meta {
+        justify-content: center;
+      }
+    }
+
+    /* Notification Styles */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 2000;
+      animation: slideIn 0.3s ease-out, fadeOut 0.3s ease-in 2.7s;
+      max-width: 300px;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header active" data-header>
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="./assets/images/logo.svg" width="110" height="53" alt="GameHive home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+        <ul class="navbar-list">
+          <li class="navbar-item">
+            <a href="index.html" class="navbar-link" data-nav-link>home</a>
+          </li>
+          <li class="navbar-item">
+            <a href="index.html#tournament" class="navbar-link" data-nav-link>tournament</a>
+          </li>
+          <li class="navbar-item">
+            <a href="news.html" class="navbar-link" data-nav-link>news</a>
+          </li>
+          <li class="navbar-item">
+            <a href="contact.html" class="navbar-link" data-nav-link>contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <a href="#" class="btn" data-btn id="loginBtn">Login</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="account-container">
+      <!-- Sidebar -->
+      <div class="account-sidebar">
+        <div class="profile-card">
+          <div class="profile-avatar-large" id="profileAvatarLarge">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" alt="Profile Avatar" id="profileAvatarImg">
+            <div class="avatar-edit-overlay">
+              <ion-icon name="camera" class="avatar-edit-icon"></ion-icon>
+            </div>
+          </div>
+          <h2 class="profile-name" id="profileName">Guest</h2>
+          <p class="profile-email" id="profileEmail">guest@example.com</p>
+          
+          <div class="profile-stats">
+            <div class="stat-card">
+              <div class="stat-value" id="tournamentCount">0</div>
+              <div class="stat-label">Tournaments</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="achievementCount">0</div>
+              <div class="stat-label">Achievements</div>
+            </div>
+          </div>
+        </div>
+        
+        <ul class="sidebar-menu">
+          <li class="sidebar-menu-item">
+            <a href="#profile" class="sidebar-menu-link active" data-section="profile">
+              <ion-icon name="person-outline"></ion-icon>
+              Profile
+            </a>
+          </li>
+          <li class="sidebar-menu-item">
+            <a href="#tournaments" class="sidebar-menu-link" data-section="tournaments">
+              <ion-icon name="trophy-outline"></ion-icon>
+              Tournaments
+            </a>
+          </li>
+          <li class="sidebar-menu-item">
+            <a href="#achievements" class="sidebar-menu-link" data-section="achievements">
+              <ion-icon name="ribbon-outline"></ion-icon>
+              Achievements
+            </a>
+          </li>
+          <li class="sidebar-menu-item">
+            <a href="#settings" class="sidebar-menu-link" data-section="settings">
+              <ion-icon name="settings-outline"></ion-icon>
+              Settings
+            </a>
+          </li>
+          <li class="sidebar-menu-item">
+            <a href="#wallet" class="sidebar-menu-link" data-section="wallet">
+              <ion-icon name="wallet-outline"></ion-icon>
+              Wallet
+            </a>
+          </li>
+        </ul>
+      </div>
+      
+      <!-- Main Content -->
+      <div class="account-content">
+        <!-- Profile Section -->
+        <div class="content-section" id="profileSection">
+          <div class="content-header">
+            <h2 class="content-title">Profile Information</h2>
+          </div>
+          
+          <form id="profileForm" class="profile-form">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input type="text" id="username" placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" placeholder="Enter your phone number">
+            </div>
+            <div class="form-group">
+              <label for="location">Location</label>
+              <input type="text" id="location" placeholder="Enter your location">
+            </div>
+            <div class="form-group">
+              <label for="bio">Bio</label>
+              <textarea id="bio" placeholder="Tell us about yourself"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="favoriteGame">Favorite Game</label>
+              <select id="favoriteGame">
+                <option value="">Select your favorite game</option>
+                <option value="valorant">Valorant</option>
+                <option value="cod">Call of Duty</option>
+                <option value="bgmi">BGMI</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+            </div>
+          </form>
+        </div>
+        
+        <!-- Tournaments Section -->
+        <div class="content-section" id="tournamentsSection" style="display: none;">
+          <div class="content-header">
+            <h2 class="content-title">Tournament History</h2>
+          </div>
+          
+          <div class="tournament-list">
+            <!-- Upcoming Tournament -->
+            <div class="tournament-card">
+              <div class="tournament-image">
+                <img src="./assets/images/games/valorant.jpg" alt="Valorant Tournament">
+              </div>
+              <div class="tournament-info">
+                <h3>Valorant Pro League Season 2</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> June 15, 2024</span>
+                  <span><ion-icon name="people-outline"></ion-icon> 5v5</span>
+                  <span><ion-icon name="trophy-outline"></ion-icon> $10,000 Prize Pool</span>
+                </div>
+                <p>You are registered for this tournament. Team: Alpha Squad</p>
+              </div>
+              <div class="tournament-status status-upcoming">Upcoming</div>
+            </div>
+            
+            <!-- Completed Tournament -->
+            <div class="tournament-card">
+              <div class="tournament-image">
+                <img src="./assets/images/games/cod.jpg" alt="Call of Duty Tournament">
+              </div>
+              <div class="tournament-info">
+                <h3>Call of Duty Championship 2024</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> May 1, 2024</span>
+                  <span><ion-icon name="people-outline"></ion-icon> 6v6</span>
+                  <span><ion-icon name="trophy-outline"></ion-icon> $5,000 Prize Pool</span>
+                </div>
+                <p>You finished in 3rd place. Team: Delta Force</p>
+              </div>
+              <div class="tournament-status status-completed">Completed</div>
+            </div>
+            
+            <!-- Ongoing Tournament -->
+            <div class="tournament-card">
+              <div class="tournament-image">
+                <img src="./assets/images/games/bgmi.jpg" alt="BGMI Tournament">
+              </div>
+              <div class="tournament-info">
+                <h3>BGMI Battle Royale Cup</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> June 5, 2024</span>
+                  <span><ion-icon name="people-outline"></ion-icon> Solo</span>
+                  <span><ion-icon name="trophy-outline"></ion-icon> $3,000 Prize Pool</span>
+                </div>
+                <p>Currently in progress. Your rank: 12/100</p>
+              </div>
+              <div class="tournament-status status-ongoing">Ongoing</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Achievements Section -->
+        <div class="content-section" id="achievementsSection" style="display: none;">
+          <div class="content-header">
+            <h2 class="content-title">Achievements</h2>
+          </div>
+          
+          <div class="tournament-list">
+            <!-- Achievement Cards will be added here -->
+            <div class="tournament-card">
+              <div class="tournament-image">
+                <img src="./assets/images/achievements/top-player.png" alt="Top Player Achievement">
+              </div>
+              <div class="tournament-info">
+                <h3>Top Player</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> May 15, 2024</span>
+                </div>
+                <p>Ranked in the top 10 players in the Call of Duty Championship 2024</p>
+              </div>
+            </div>
+            
+            <div class="tournament-card">
+              <div class="tournament-image">
+                <img src="./assets/images/achievements/tournament-winner.png" alt="Tournament Winner Achievement">
+              </div>
+              <div class="tournament-info">
+                <h3>Tournament Winner</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> April 10, 2024</span>
+                </div>
+                <p>Won the Valorant Community Cup</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Settings Section -->
+        <div class="content-section" id="settingsSection" style="display: none;">
+          <div class="content-header">
+            <h2 class="content-title">Account Settings</h2>
+          </div>
+          
+          <form id="settingsForm" class="profile-form">
+            <div class="form-group">
+              <label for="changePassword">Change Password</label>
+              <input type="password" id="changePassword" placeholder="Enter new password">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <input type="password" id="confirmPassword" placeholder="Confirm new password">
+            </div>
+            <div class="form-group">
+              <label for="notifications">Email Notifications</label>
+              <select id="notifications">
+                <option value="all">All Notifications</option>
+                <option value="tournaments">Tournament Updates Only</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="theme">Theme</label>
+              <select id="theme">
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="system">System Default</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveSettingsBtn">Save Settings</button>
+            </div>
+          </form>
+        </div>
+        
+        <!-- Wallet Section -->
+        <div class="content-section" id="walletSection" style="display: none;">
+          <div class="content-header">
+            <h2 class="content-title">Wallet</h2>
+          </div>
+          
+          <div class="tournament-card">
+            <div class="tournament-info">
+              <h3>Balance</h3>
+              <div class="stat-value">1,234.56 USDT</div>
+              <div class="tournament-meta">
+                <span><ion-icon name="wallet-outline"></ion-icon> Available for withdrawal</span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="withdrawBtn">Withdraw</button>
+              <button type="button" class="btn btn-primary" id="depositBtn">Deposit</button>
+            </div>
+          </div>
+          
+          <h3 class="section-title">Transaction History</h3>
+          <div class="tournament-list">
+            <div class="tournament-card">
+              <div class="tournament-info">
+                <h3>Tournament Winnings</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> June 1, 2024</span>
+                  <span><ion-icon name="add-circle-outline"></ion-icon> +500.00 USDT</span>
+                </div>
+                <p>Prize money from Valorant Community Cup</p>
+              </div>
+            </div>
+            
+            <div class="tournament-card">
+              <div class="tournament-info">
+                <h3>Withdrawal</h3>
+                <div class="tournament-meta">
+                  <span><ion-icon name="calendar-outline"></ion-icon> May 20, 2024</span>
+                  <span><ion-icon name="remove-circle-outline"></ion-icon> -200.00 USDT</span>
+                </div>
+                <p>Withdrawn to bank account</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Avatar Gallery Modal -->
+  <div class="settings-modal" id="avatarModal">
+    <div class="settings-content">
+      <div class="settings-header">
+        <h2>Choose Avatar</h2>
+        <button class="settings-close" id="closeAvatarModal">&times;</button>
+      </div>
+      <div class="settings-body">
+        <div class="avatar-gallery" id="avatarGallery">
+          <div class="avatar-option" data-avatar="default">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" alt="Default Avatar">
+          </div>
+          <div class="avatar-option" data-avatar="gaming">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=2" alt="Gaming Avatar">
+          </div>
+          <div class="avatar-option" data-avatar="pro">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=3" alt="Pro Avatar">
+          </div>
+          <div class="avatar-option" data-avatar="ninja">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=4" alt="Ninja Avatar">
+          </div>
+          <div class="avatar-option" data-avatar="warrior">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=5" alt="Warrior Avatar">
+          </div>
+          <div class="avatar-option" data-avatar="mage">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=6" alt="Mage Avatar">
+          </div>
+        </div>
+        
+        <div class="avatar-upload">
+          <label for="avatarUpload" class="upload-btn">
+            <ion-icon name="cloud-upload-outline"></ion-icon>
+            Upload Custom Avatar
+          </label>
+          <input type="file" id="avatarUpload" accept="image/*" style="display: none;" capture="environment">
+        </div>
+        
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="cancelAvatarBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveAvatarBtn">Save Avatar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/userDataManager.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // DOM Elements
+      const sidebarLinks = document.querySelectorAll('.sidebar-menu-link');
+      const contentSections = document.querySelectorAll('.content-section');
+      const profileAvatarLarge = document.getElementById('profileAvatarLarge');
+      const avatarModal = document.getElementById('avatarModal');
+      const closeAvatarModal = document.getElementById('closeAvatarModal');
+      const avatarOptions = document.querySelectorAll('.avatar-option');
+      const avatarUpload = document.getElementById('avatarUpload');
+      const saveAvatarBtn = document.getElementById('saveAvatarBtn');
+      const cancelAvatarBtn = document.getElementById('cancelAvatarBtn');
+      const profileForm = document.getElementById('profileForm');
+      const settingsForm = document.getElementById('settingsForm');
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const cancelBtn = document.getElementById('cancelBtn');
+      const cancelSettingsBtn = document.getElementById('cancelSettingsBtn');
+      
+      // Load user data from localStorage
+      function loadUserData() {
+        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        
+        // Update profile elements
+        if (userData.username) {
+          document.getElementById('profileName').textContent = userData.username;
+          document.getElementById('username').value = userData.username;
+        }
+        
+        if (userData.email) {
+          document.getElementById('profileEmail').textContent = userData.email;
+          document.getElementById('email').value = userData.email;
+        }
+        
+        if (userData.phone) {
+          document.getElementById('phone').value = userData.phone;
+        }
+        
+        if (userData.location) {
+          document.getElementById('location').value = userData.location;
+        }
+        
+        if (userData.bio) {
+          document.getElementById('bio').value = userData.bio;
+        }
+        
+        if (userData.favoriteGame) {
+          document.getElementById('favoriteGame').value = userData.favoriteGame;
+        }
+        
+        if (userData.avatar) {
+          document.getElementById('profileAvatarImg').src = userData.avatar;
+        }
+        
+        // Update settings
+        if (userData.notifications) {
+          document.getElementById('notifications').value = userData.notifications;
+        }
+        
+        if (userData.theme) {
+          document.getElementById('theme').value = userData.theme;
+        }
+        
+        // Update stats
+        if (userData.tournamentCount) {
+          document.getElementById('tournamentCount').textContent = userData.tournamentCount;
+        }
+        
+        if (userData.achievementCount) {
+          document.getElementById('achievementCount').textContent = userData.achievementCount;
+        }
+      }
+      
+      // Save user data to localStorage
+      function saveUserData(data) {
+        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        const updatedData = { ...userData, ...data };
+        localStorage.setItem('userData', JSON.stringify(updatedData));
+      }
+      
+      // Tab switching
+      sidebarLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          
+          // Remove active class from all links
+          sidebarLinks.forEach(l => l.classList.remove('active'));
+          
+          // Add active class to clicked link
+          link.classList.add('active');
+          
+          // Hide all content sections
+          contentSections.forEach(section => {
+            section.style.display = 'none';
+          });
+          
+          // Show the corresponding content section
+          const sectionId = link.getAttribute('data-section') + 'Section';
+          document.getElementById(sectionId).style.display = 'block';
+        });
+      });
+      
+      // Avatar selection
+      profileAvatarLarge.addEventListener('click', () => {
+        avatarModal.style.display = 'flex';
+      });
+      
+      closeAvatarModal.addEventListener('click', () => {
+        avatarModal.style.display = 'none';
+      });
+      
+      cancelAvatarBtn.addEventListener('click', () => {
+        avatarModal.style.display = 'none';
+      });
+      
+      // Close modal when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === avatarModal) {
+          avatarModal.style.display = 'none';
+        }
+      });
+      
+      // Avatar selection
+      avatarOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          avatarOptions.forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+        });
+      });
+      
+      // Avatar upload
+      avatarUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            // Create new avatar option
+            const newOption = document.createElement('div');
+            newOption.className = 'avatar-option selected';
+            newOption.dataset.avatar = 'custom';
+            
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.alt = 'Custom Avatar';
+            
+            newOption.appendChild(img);
+            
+            // Remove previous custom avatar if exists
+            const customAvatar = document.querySelector('.avatar-option[data-avatar="custom"]');
+            if (customAvatar) {
+              customAvatar.remove();
+            }
+            
+            // Add to gallery
+            document.getElementById('avatarGallery').appendChild(newOption);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+      
+      // Save avatar
+      saveAvatarBtn.addEventListener('click', () => {
+        const selectedAvatar = document.querySelector('.avatar-option.selected');
+        if (selectedAvatar) {
+          const avatarImg = selectedAvatar.querySelector('img');
+          document.getElementById('profileAvatarImg').src = avatarImg.src;
+          
+          // Save to localStorage
+          saveUserData({ avatar: avatarImg.src });
+          
+          // Close modal
+          avatarModal.style.display = 'none';
+          
+          // Show notification
+          showNotification('Avatar updated successfully!');
+        }
+      });
+      
+      // Save profile
+      saveProfileBtn.addEventListener('click', () => {
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const location = document.getElementById('location').value;
+        const bio = document.getElementById('bio').value;
+        const favoriteGame = document.getElementById('favoriteGame').value;
+        
+        // Update profile elements
+        document.getElementById('profileName').textContent = username;
+        document.getElementById('profileEmail').textContent = email;
+        
+        // Save to localStorage
+        saveUserData({
+          username,
+          email,
+          phone,
+          location,
+          bio,
+          favoriteGame
+        });
+        
+        // Show notification
+        showNotification('Profile updated successfully!');
+      });
+      
+      // Save settings
+      saveSettingsBtn.addEventListener('click', () => {
+        const notifications = document.getElementById('notifications').value;
+        const theme = document.getElementById('theme').value;
+        
+        // Save to localStorage
+        saveUserData({
+          notifications,
+          theme
+        });
+        
+        // Show notification
+        showNotification('Settings saved successfully!');
+      });
+      
+      // Notification helper
+      function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 3000);
+      }
+      
+      // Load user data on page load
+      loadUserData();
+    });
+  </script>
+
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+
+</html> 

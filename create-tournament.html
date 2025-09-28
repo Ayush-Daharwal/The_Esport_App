@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Tournament - Arudem</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        .tournament-creation {
+            padding: 2rem 0;
+            min-height: calc(100vh - 80px);
+            background: var(--bg-color);
+        }
+
+        .tournament-creation .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .tournament-form {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .form-group input.error,
+        .form-group textarea.error {
+            border-color: #ff4444;
+        }
+
+        .error-message {
+            color: #ff4444;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .room-id-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .room-id-container input {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .tournament-summary {
+            margin: 1.5rem 0;
+        }
+
+        .summary-item {
+            margin-bottom: 1rem;
+        }
+
+        .room-id {
+            background: var(--primary-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1.5rem;
+        }
+
+        .room-id label {
+            color: white;
+        }
+
+        .room-id-display {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .room-id-display span {
+            color: white;
+            font-family: monospace;
+            font-size: 1.2rem;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.visible {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--primary-color);
+            border-top: 4px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .tournament-form {
+                padding: 1.5rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .room-id-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <a href="#" class="logo">Arudem</a>
+        <nav class="navbar">
+            <a href="./index.html">Home</a>
+            <a href="./tournaments.html">Tournaments</a>
+            <a href="./news.html">News</a>
+            <a href="./game-releases.html">Game Releases</a>
+            <a href="./game-updates.html">Game Updates</a>
+        </nav>
+        <div class="auth-buttons">
+            <a href="#" class="btn btn-primary login-btn">Login</a>
+        </div>
+    </header>
+
+    <!-- Tournament Creation Form -->
+    <section class="tournament-creation">
+        <div class="container">
+            <h1>Create Tournament</h1>
+            <form id="tournamentForm" class="tournament-form">
+                <div class="form-group">
+                    <label for="tournamentName">Tournament Name</label>
+                    <input type="text" id="tournamentName" name="tournamentName" required>
+                    <div class="error-message" id="nameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tournamentDate">Date</label>
+                    <input type="date" id="tournamentDate" name="tournamentDate" required>
+                    <div class="error-message" id="dateError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tournamentTime">Time</label>
+                    <input type="time" id="tournamentTime" name="tournamentTime" required>
+                    <div class="error-message" id="timeError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tournamentDescription">Description</label>
+                    <textarea id="tournamentDescription" name="tournamentDescription" rows="4" required></textarea>
+                    <div class="error-message" id="descriptionError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="roomId">Room ID</label>
+                    <div class="room-id-container">
+                        <input type="text" id="roomId" name="roomId" readonly>
+                        <button type="button" id="generateRoomId" class="neon-btn">Generate New</button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="neon-btn submit-btn">Create Tournament</button>
+                    <button type="button" class="neon-btn" onclick="window.location.href='./tournaments.html'">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content">
+            <h2>Tournament Details</h2>
+            <div class="tournament-summary">
+                <div class="summary-item">
+                    <label>Tournament Name:</label>
+                    <span id="summaryName"></span>
+                </div>
+                <div class="summary-item">
+                    <label>Date:</label>
+                    <span id="summaryDate"></span>
+                </div>
+                <div class="summary-item">
+                    <label>Time:</label>
+                    <span id="summaryTime"></span>
+                </div>
+                <div class="summary-item">
+                    <label>Description:</label>
+                    <span id="summaryDescription"></span>
+                </div>
+                <div class="summary-item room-id">
+                    <label>Room ID:</label>
+                    <div class="room-id-display">
+                        <span id="summaryRoomId"></span>
+                        <button type="button" class="neon-btn" onclick="copyRoomId()">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="neon-btn submit-btn" onclick="confirmTournament()">Confirm</button>
+                <button type="button" class="neon-btn" onclick="closeModal()">Back to Edit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="./js/auth.js"></script>
+    <script>
+        // Tournament creation functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTournamentForm();
+            generateRoomId();
+        });
+
+        function initializeTournamentForm() {
+            const form = document.getElementById('tournamentForm');
+            const generateBtn = document.getElementById('generateRoomId');
+            
+            form.addEventListener('submit', handleFormSubmit);
+            generateBtn.addEventListener('click', generateRoomId);
+            
+            const inputs = form.querySelectorAll('input, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => validateField(input));
+                input.addEventListener('blur', () => validateField(input));
+            });
+        }
+
+        function generateRoomId() {
+            const roomId = generateUniqueId();
+            document.getElementById('roomId').value = roomId;
+        }
+
+        function generateUniqueId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let id = '';
+            for (let i = 0; i < 4; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            id += '-';
+            for (let i = 0; i < 4; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return id;
+        }
+
+        function validateField(field) {
+            const errorElement = document.getElementById(`${field.id}Error`);
+            let isValid = true;
+            let errorMessage = '';
+
+            field.classList.remove('error');
+            errorElement.classList.remove('visible');
+
+            switch (field.id) {
+                case 'tournamentName':
+                    if (field.value.length < 3) {
+                        isValid = false;
+                        errorMessage = 'Tournament name must be at least 3 characters long';
+                    }
+                    break;
+                case 'tournamentDate':
+                    const selectedDate = new Date(field.value);
+                    const today = new Date();
+                    if (selectedDate < today) {
+                        isValid = false;
+                        errorMessage = 'Tournament date cannot be in the past';
+                    }
+                    break;
+                case 'tournamentTime':
+                    if (!field.value) {
+                        isValid = false;
+                        errorMessage = 'Please select a time';
+                    }
+                    break;
+                case 'tournamentDescription':
+                    if (field.value.length < 10) {
+                        isValid = false;
+                        errorMessage = 'Description must be at least 10 characters long';
+                    }
+                    break;
+            }
+
+            if (!isValid) {
+                field.classList.add('error');
+                errorElement.textContent = errorMessage;
+                errorElement.classList.add('visible');
+            }
+
+            return isValid;
+        }
+
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const inputs = form.querySelectorAll('input, textarea');
+            let isValid = true;
+            
+            inputs.forEach(input => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) return;
+
+            document.getElementById('loadingOverlay').classList.add('visible');
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                const formData = {
+                    name: form.tournamentName.value,
+                    date: form.tournamentDate.value,
+                    time: form.tournamentTime.value,
+                    description: form.tournamentDescription.value,
+                    roomId: form.roomId.value
+                };
+
+                storeTournament(formData);
+                showConfirmationModal(formData);
+            } catch (error) {
+                showError('Failed to create tournament. Please try again.');
+            } finally {
+                document.getElementById('loadingOverlay').classList.remove('visible');
+            }
+        }
+
+        function storeTournament(tournament) {
+            const tournaments = JSON.parse(localStorage.getItem('tournaments') || '[]');
+            tournaments.push({
+                ...tournament,
+                id: Date.now(),
+                createdAt: new Date().toISOString(),
+                status: 'upcoming'
+            });
+            localStorage.setItem('tournaments', JSON.stringify(tournaments));
+        }
+
+        function showConfirmationModal(tournament) {
+            document.getElementById('summaryName').textContent = tournament.name;
+            document.getElementById('summaryDate').textContent = formatDate(tournament.date);
+            document.getElementById('summaryTime').textContent = formatTime(tournament.time);
+            document.getElementById('summaryDescription').textContent = tournament.description;
+            document.getElementById('summaryRoomId').textContent = tournament.roomId;
+            
+            document.getElementById('confirmationModal').classList.add('visible');
+        }
+
+        function closeModal() {
+            document.getElementById('confirmationModal').classList.remove('visible');
+        }
+
+        function confirmTournament() {
+            window.location.href = './tournaments.html';
+        }
+
+        function copyRoomId() {
+            const roomId = document.getElementById('summaryRoomId').textContent;
+            navigator.clipboard.writeText(roomId).then(() => {
+                const copyBtn = document.querySelector('.room-id-display button');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function formatDate(dateString) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        function formatTime(timeString) {
+            return new Date(`2000-01-01T${timeString}`).toLocaleTimeString(undefined, {
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+        function showError(message) {
+            const notification = document.createElement('div');
+            notification.className = 'error-notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html> 

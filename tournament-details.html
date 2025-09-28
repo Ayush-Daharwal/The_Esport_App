@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Details - GameHive</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+
+    <!-- Additional Fonts for Gaming Theme -->
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+
+    <!-- GSAP for Advanced Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js for 3D Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #ff4655;
+            --secondary-color: #0ff;
+            --background-dark: #0a0a0a;
+            --text-color: #fff;
+            --neon-glow: 0 0 10px var(--primary-color),
+                         0 0 20px var(--primary-color),
+                         0 0 30px var(--primary-color);
+        }
+
+        body {
+            background: var(--background-dark);
+            color: var(--text-color);
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Oxanium', sans-serif;
+        }
+
+        /* 3D Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Cyberpunk-style Header */
+        .cyber-header {
+            position: relative;
+            padding: 2rem;
+            background: linear-gradient(45deg, rgba(255,70,85,0.1), rgba(0,255,255,0.1));
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .cyber-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 3rem;
+            text-transform: uppercase;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--neon-glow);
+            margin: 0;
+            animation: glitch 2s infinite;
+        }
+
+        /* Multi-step Form Container */
+        .form-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            color: #000;
+        }
+
+        .form-step {
+            display: none;
+            transform: rotateX(90deg);
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .form-step.active {
+            display: block;
+            transform: rotateX(0);
+        }
+
+        /* Form Elements */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+            background: transparent;
+            padding: 0.5rem;
+        }
+
+        .holo-input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            color: #1e293b;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .holo-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(255, 70, 85, 0.2);
+            outline: none;
+            background: #fff;
+        }
+
+        .holo-label {
+            position: absolute;
+            left: 0.75rem;
+            top: 0.75rem;
+            color: #475569;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .holo-input:focus ~ .holo-label,
+        .holo-input:not(:placeholder-shown) ~ .holo-label {
+            transform: translateY(-1.5rem) scale(0.85);
+            color: var(--primary-color);
+            background: #fff;
+            padding: 0 0.25rem;
+        }
+
+        /* Form Step Headings */
+        .form-step h2 {
+            color: #1e293b;
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* Button Styling */
+        .neon-btn {
+            padding: 0.75rem 1.5rem;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            font-family: 'Oxanium', sans-serif;
+            font-weight: 500;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .neon-btn:hover {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        .neon-btn.next-btn {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        .neon-btn.next-btn:hover {
+            background: #ff5f6d;
+        }
+
+        /* Button Group */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+            padding: 1rem 0;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Select Styling */
+        .holo-input select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem;
+            background-color: #f8fafc;
+        }
+
+        /* Textarea Styling */
+        .holo-input[type="textarea"] {
+            min-height: 120px;
+            resize: vertical;
+            background: #f8fafc;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .neon-btn {
+                width: 100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes glitch {
+            0% {
+                text-shadow: 0.05em 0 0 var(--primary-color),
+                           -0.05em -0.025em 0 var(--secondary-color),
+                           -0.025em 0.05em 0 #14ffe9;
+            }
+            14% {
+                text-shadow: 0.05em 0 0 var(--primary-color),
+                           -0.05em -0.025em 0 var(--secondary-color),
+                           -0.025em 0.05em 0 #14ffe9;
+            }
+            15% {
+                text-shadow: -0.05em -0.025em 0 var(--primary-color),
+                           0.025em 0.025em 0 var(--secondary-color),
+                           -0.05em -0.05em 0 #14ffe9;
+            }
+            49% {
+                text-shadow: -0.05em -0.025em 0 var(--primary-color),
+                           0.025em 0.025em 0 var(--secondary-color),
+                           -0.05em -0.05em 0 #14ffe9;
+            }
+            50% {
+                text-shadow: 0.025em 0.05em 0 var(--primary-color),
+                           0.05em 0 0 var(--secondary-color),
+                           0 -0.05em 0 #14ffe9;
+            }
+            99% {
+                text-shadow: 0.025em 0.05em 0 var(--primary-color),
+                           0.05em 0 0 var(--secondary-color),
+                           0 -0.05em 0 #14ffe9;
+            }
+            100% {
+                text-shadow: -0.025em 0 0 var(--primary-color),
+                           -0.025em -0.025em 0 var(--secondary-color),
+                           -0.025em -0.05em 0 #14ffe9;
+            }
+        }
+
+        /* Select Dropdown Styling */
+        .holo-input option {
+            background: rgba(80, 80, 80, 0.9);
+            color: #ffffff;
+            padding: 1rem;
+            font-size: 1.1rem;
+        }
+
+        /* Prize Pool Visualizer */
+        .prize-pool-visualizer {
+            position: relative;
+            height: 300px;
+            margin: 2rem 0;
+            overflow: hidden;
+            border-radius: 15px;
+            background: rgba(60, 60, 60, 0.9);
+        }
+
+        .prize-bar {
+            position: absolute;
+            bottom: 0;
+            width: 30%;
+            background: linear-gradient(to top, var(--primary-color), transparent);
+            transition: height 0.5s ease;
+        }
+
+        /* Tournament Bracket Preview */
+        .bracket-preview {
+            position: relative;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: rgba(60, 60, 60, 0.9);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .bracket-line {
+            position: absolute;
+            background: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Cyberpunk Header -->
+    <header class="cyber-header">
+        <h1 class="cyber-title" id="gameTitleDisplay">Tournament Setup</h1>
+    </header>
+
+    <!-- Main Form Container -->
+    <div class="form-container">
+        <!-- Tournament Details Form -->
+        <form id="tournamentDetailsForm">
+            <!-- Step 1: Basic Details -->
+            <div class="form-step active" data-step="1">
+                <h2>Basic Details</h2>
+                <div class="input-group">
+                    <input type="text" class="holo-input" id="tournamentName" required>
+                    <label class="holo-label">Tournament Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" class="holo-input" id="maxParticipants" required min="2">
+                    <label class="holo-label">Maximum Number of Participants</label>
+                </div>
+                <div class="input-group">
+                    <select class="holo-input" id="tournamentType" required>
+                        <option value="">Select Tournament Type</option>
+                        <option value="solo">Solo</option>
+                        <option value="team">Team</option>
+                    </select>
+                    <label class="holo-label">Tournament Type</label>
+                </div>
+                <div class="input-group">
+                    <textarea class="holo-input" id="rules" rows="4" required></textarea>
+                    <label class="holo-label">Tournament Rules</label>
+                </div>
+                <button type="button" class="neon-btn next-btn">Next</button>
+            </div>
+
+            <!-- Step 2: Prize & Winners -->
+            <div class="form-step" data-step="2">
+                <h2>Prize & Winners</h2>
+                <div class="input-group">
+                    <input type="number" class="holo-input" id="entryFee" required min="0">
+                    <label class="holo-label">Entry Fee (in USD)</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" class="holo-input" id="totalPrize" required min="0">
+                    <label class="holo-label">Total Prize Pool (in USD)</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" class="holo-input" id="numberOfWinners" required min="1">
+                    <label class="holo-label">Number of Winners</label>
+                </div>
+                <div id="winnerPrizes">
+                    <!-- Dynamic prize distribution fields will be added here -->
+                </div>
+                <div class="button-group">
+                    <button type="button" class="neon-btn prev-btn">Previous</button>
+                    <button type="button" class="neon-btn next-btn">Next</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Schedule -->
+            <div class="form-step" data-step="3">
+                <h2>Schedule</h2>
+                <div class="input-group">
+                    <input type="date" class="holo-input" id="startDate" required>
+                    <label class="holo-label">Start Date</label>
+                </div>
+                <div class="input-group">
+                    <input type="time" class="holo-input" id="startTime" required>
+                    <label class="holo-label">Start Time</label>
+                </div>
+                <div class="input-group">
+                    <input type="date" class="holo-input" id="endDate" required>
+                    <label class="holo-label">End Date</label>
+                </div>
+                <div class="input-group">
+                    <input type="time" class="holo-input" id="endTime" required>
+                    <label class="holo-label">End Time</label>
+                </div>
+                <div class="input-group">
+                    <select class="holo-input" id="timezone" required>
+                        <option value="">Select Timezone</option>
+                        <option value="UTC">UTC</option>
+                        <option value="EST">EST</option>
+                        <option value="PST">PST</option>
+                        <option value="IST">IST</option>
+                    </select>
+                    <label class="holo-label">Timezone</label>
+                </div>
+                <div class="button-group">
+                    <button type="button" class="neon-btn prev-btn">Previous</button>
+                    <button type="submit" class="neon-btn submit-btn">Create Tournament</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        // Initialize Three.js Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Create grid of particles
+        const geometry = new THREE.BufferGeometry();
+        const particles = 5000;
+        const positions = new Float32Array(particles * 3);
+
+        for(let i = 0; i < particles * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 100;
+            positions[i + 1] = (Math.random() - 0.5) * 100;
+            positions[i + 2] = (Math.random() - 0.5) * 100;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({
+            size: 0.1,
+            color: 0xff4655,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+        camera.position.z = 50;
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            points.rotation.x += 0.001;
+            points.rotation.y += 0.001;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Form Navigation
+        const steps = document.querySelectorAll('.form-step');
+        const nextBtns = document.querySelectorAll('.next-btn');
+        const prevBtns = document.querySelectorAll('.prev-btn');
+        let currentStep = 1;
+
+        // Initialize GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Animate form elements on scroll
+        gsap.utils.toArray('.input-group').forEach(input => {
+            gsap.from(input, {
+                scrollTrigger: {
+                    trigger: input,
+                    start: "top center+=100",
+                    toggleActions: "play none none reverse"
+                },
+                opacity: 0,
+                y: 20,
+                duration: 0.5
+            });
+        });
+
+        // Next button handler
+        nextBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep++;
+                const nextStep = document.querySelector(`[data-step="${currentStep}"]`);
+                nextStep.classList.add('active');
+                
+                gsap.from(nextStep, {
+                    opacity: 0,
+                    rotateX: -90,
+                    duration: 0.5,
+                    clearProps: "all"
+                });
+            });
+        });
+
+        // Previous button handler
+        prevBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+                currentStep--;
+                const prevStep = document.querySelector(`[data-step="${currentStep}"]`);
+                prevStep.classList.add('active');
+                
+                gsap.from(prevStep, {
+                    opacity: 0,
+                    rotateX: 90,
+                    duration: 0.5,
+                    clearProps: "all"
+                });
+            });
+        });
+
+        // Prize Pool Visualization
+        const totalPrizeInput = document.getElementById('totalPrize');
+        const prizeBars = document.querySelectorAll('.prize-bar');
+        const prizeDistribution = [0.5, 0.3, 0.2]; // 1st, 2nd, 3rd place
+
+        totalPrizeInput.addEventListener('input', () => {
+            const total = parseFloat(totalPrizeInput.value) || 0;
+            prizeBars.forEach((bar, index) => {
+                const height = total * prizeDistribution[index] / total * 100;
+                bar.style.height = `${height}%`;
+                bar.style.left = `${index * 35}%`;
+            });
+        });
+
+        // Add prize distribution fields dynamically
+        document.getElementById('numberOfWinners').addEventListener('input', function() {
+            const numberOfWinners = parseInt(this.value);
+            const winnerPrizesContainer = document.getElementById('winnerPrizes');
+            winnerPrizesContainer.innerHTML = '';
+
+            for (let i = 1; i <= numberOfWinners; i++) {
+                const inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+                inputGroup.innerHTML = `
+                    <input type="number" class="holo-input" id="prize_${i}" required min="0">
+                    <label class="holo-label">Prize for ${i}${getOrdinalSuffix(i)} Place (in USD)</label>
+                `;
+                winnerPrizesContainer.appendChild(inputGroup);
+            }
+        });
+
+        function getOrdinalSuffix(n) {
+            const j = n % 10;
+            const k = n % 100;
+            if (j === 1 && k !== 11) return 'st';
+            if (j === 2 && k !== 12) return 'nd';
+            if (j === 3 && k !== 13) return 'rd';
+            return 'th';
+        }
+
+        // Form validation and submission
+        document.getElementById('tournamentDetailsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Collect all form data
+            const formData = {
+                tournamentName: document.getElementById('tournamentName').value,
+                maxParticipants: document.getElementById('maxParticipants').value,
+                tournamentType: document.getElementById('tournamentType').value,
+                rules: document.getElementById('rules').value,
+                entryFee: document.getElementById('entryFee').value,
+                totalPrize: document.getElementById('totalPrize').value,
+                numberOfWinners: document.getElementById('numberOfWinners').value,
+                startDate: document.getElementById('startDate').value,
+                startTime: document.getElementById('startTime').value,
+                endDate: document.getElementById('endDate').value,
+                endTime: document.getElementById('endTime').value,
+                timezone: document.getElementById('timezone').value,
+                prizes: {}
+            };
+
+            // Collect prize distribution
+            for (let i = 1; i <= formData.numberOfWinners; i++) {
+                formData.prizes[i] = document.getElementById(`prize_${i}`).value;
+            }
+
+            const submitBtn = document.querySelector('.submit-btn');
+            submitBtn.innerHTML = '<span class="loading-spinner"></span>Creating...';
+            submitBtn.disabled = true;
+
+            try {
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                // Success animation
+                gsap.to('.form-container', {
+                    scale: 0.8,
+                    opacity: 0,
+                    duration: 0.5,
+                    onComplete: () => {
+                        window.location.href = 'index.html#tournament';
+                    }
+                });
+            } catch (error) {
+                alert('Error creating tournament. Please try again.');
+                submitBtn.innerHTML = 'Create Tournament';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html> 

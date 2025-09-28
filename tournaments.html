@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournaments - GameHive</title>
+
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./assets/css/style.css">
+
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #ff4655;
+            --secondary-color: #0ff;
+            --background-dark: #0a0a0a;
+            --text-color: #fff;
+            --neon-glow: 0 0 10px var(--primary-color),
+                         0 0 20px var(--primary-color),
+                         0 0 30px var(--primary-color);
+        }
+
+        body {
+            background: var(--background-dark);
+            color: var(--text-color);
+            margin: 0;
+            font-family: 'Oxanium', sans-serif;
+        }
+
+        /* Tournament Hero Section */
+        .tournament-hero {
+            position: relative;
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, rgba(255,70,85,0.1), rgba(0,255,255,0.1));
+            padding: 4rem 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 4rem;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--neon-glow);
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.8);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Tournament Timeline */
+        .timeline {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .timeline::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            background: var(--primary-color);
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -1px;
+        }
+
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            width: 50%;
+            box-sizing: border-box;
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 50%;
+        }
+
+        .timeline-content {
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255,70,85,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--neon-glow);
+        }
+
+        .timeline-date {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .timeline-details {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .timeline-prize {
+            background: rgba(255,70,85,0.1);
+            padding: 0.5rem;
+            border-radius: 5px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .register-link {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .register-link:hover {
+            background: var(--primary-color);
+            color: #fff;
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .timeline::after {
+                left: 31px;
+            }
+
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 20px;
+            }
+
+            .timeline-item:nth-child(even) {
+                left: 0;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tournament Hero Section -->
+    <section class="tournament-hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Upcoming Tournaments</h1>
+            <p class="hero-subtitle">Join the most exciting gaming tournaments and compete for amazing prizes</p>
+        </div>
+    </section>
+
+    <!-- Tournament Timeline -->
+    <div class="timeline" id="timeline">
+        <!-- Tournament items will be dynamically added here -->
+    </div>
+
+    <script>
+        // Sample tournament data (same as news page)
+        const tournaments = [
+            {
+                id: 1,
+                title: "Valorant Championship Series",
+                game: "Valorant",
+                date: "2024-03-15",
+                time: "14:00",
+                prizePool: 10000,
+                participants: 32,
+                type: "Team",
+                poster: "./assets/images/tournaments/valorant-championship.jpg"
+            },
+            {
+                id: 2,
+                title: "Call of Duty World League",
+                game: "Call of Duty",
+                date: "2024-03-20",
+                time: "15:00",
+                prizePool: 15000,
+                participants: 16,
+                type: "Team",
+                poster: "./assets/images/tournaments/cod-league.jpg"
+            },
+            {
+                id: 3,
+                title: "BGMI Pro Series",
+                game: "BGMI",
+                date: "2024-03-25",
+                time: "16:00",
+                prizePool: 20000,
+                participants: 100,
+                type: "Solo",
+                poster: "./assets/images/tournaments/bgmi-pro.jpg"
+            }
+        ];
+
+        // Function to create timeline item
+        function createTimelineItem(tournament, index) {
+            const isEven = index % 2 === 0;
+            return `
+                <div class="timeline-item ${isEven ? 'left' : 'right'}">
+                    <div class="timeline-content">
+                        <div class="timeline-date">${tournament.date} at ${tournament.time}</div>
+                        <h3 class="timeline-title">${tournament.title}</h3>
+                        <div class="timeline-details">
+                            <div class="detail">
+                                <i>🎮</i>
+                                <span>${tournament.game}</span>
+                            </div>
+                            <div class="detail">
+                                <i>👥</i>
+                                <span>${tournament.participants} ${tournament.type} Players</span>
+                            </div>
+                        </div>
+                        <div class="timeline-prize">
+                            <strong>Prize Pool: $${tournament.prizePool.toLocaleString()}</strong>
+                        </div>
+                        <a href="/tournament/${tournament.id}" class="register-link">Register Now</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Function to render timeline
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            tournaments.forEach((tournament, index) => {
+                timeline.innerHTML += createTimelineItem(tournament, index);
+            });
+
+            // Animate timeline items
+            gsap.from('.timeline-item', {
+                opacity: 0,
+                y: 50,
+                duration: 0.5,
+                stagger: 0.2,
+                scrollTrigger: {
+                    trigger: '.timeline',
+                    start: "top center+=100",
+                    toggleActions: "play none none reverse"
+                }
+            });
+        }
+
+        // Initial render
+        renderTimeline();
+    </script>
+</body>
+</html> 

@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Host Tournament - GameHive</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+  
+  <!-- GSAP for Advanced Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+
+  <style>
+    :root {
+      --primary-color: #ff4655;
+      --secondary-color: #0ff;
+      --background-dark: #0a0a0a;
+      --text-color: #fff;
+      --neon-glow: 0 0 10px var(--primary-color),
+                   0 0 20px var(--primary-color),
+                   0 0 30px var(--primary-color);
+    }
+
+    body {
+      background: var(--background-dark);
+      color: var(--text-color);
+      margin: 0;
+      overflow-x: hidden;
+      font-family: 'Oxanium', sans-serif;
+    }
+
+    /* Enhanced Hero Section */
+    .tournament-hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at center, rgba(255, 70, 85, 0.2) 0%, transparent 60%),
+        linear-gradient(45deg, rgba(0, 0, 0, 0.9) 0%, rgba(20, 20, 20, 0.9) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+
+    .hero-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 4rem;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: var(--neon-glow);
+      opacity: 0;
+      transform: translateY(-30px);
+      animation: fadeInDown 0.8s ease forwards;
+    }
+
+    .hero-subtitle {
+      font-size: 1.5rem;
+      margin-bottom: 50px;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 0.8s ease forwards 0.3s;
+    }
+
+    /* Enhanced Game Selection Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .game-card {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+      transform: translateY(50px);
+      opacity: 0;
+      animation: fadeInUp 0.8s ease forwards;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 0 30px rgba(255, 70, 85, 0.3);
+    }
+
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.8) 100%);
+      z-index: 1;
+    }
+
+    .game-card img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .game-card:hover img {
+      transform: scale(1.1);
+    }
+
+    .game-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 30px;
+      z-index: 2;
+      transform: translateY(20px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .game-card:hover .game-info {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .game-title {
+      font-family: 'Russo One', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .game-description {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 20px;
+    }
+
+    .select-game-btn {
+      background: transparent;
+      border: 2px solid var(--primary-color);
+      color: var(--primary-color);
+      padding: 10px 30px;
+      border-radius: 30px;
+      font-family: 'Oxanium', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .select-game-btn:hover {
+      background: var(--primary-color);
+      color: #fff;
+      box-shadow: var(--neon-glow);
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-subtitle {
+        font-size: 1.2rem;
+      }
+
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .game-card {
+        height: 300px;
+      }
+    }
+
+    /* Particle Effect */
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--primary-color);
+      animation: float 20s linear infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-1000px) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    /* Music Controls */
+    .music-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 10px 15px;
+      border-radius: 30px;
+      backdrop-filter: blur(5px);
+      border: 1px solid var(--primary-color);
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.3);
+    }
+
+    .music-btn {
+      background: transparent;
+      border: none;
+      color: var(--primary-color);
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+    }
+
+    .music-btn:hover {
+      color: var(--secondary-color);
+      transform: scale(1.1);
+    }
+
+    .volume-slider {
+      width: 100px;
+      height: 4px;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .volume-slider::-webkit-slider-thumb:hover {
+      background: var(--secondary-color);
+      box-shadow: 0 0 10px var(--secondary-color);
+    }
+
+    /* Notification Styles */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 2000;
+      animation: slideIn 0.3s ease-out, fadeOut 0.3s ease-in 2.7s;
+      max-width: 300px;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+      to {
+        opacity: 0;
+      }
+    }
+
+    /* Profile Avatar Dropdown Styles */
+    .profile-avatar {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--primary-color);
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .profile-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 70, 85, 0.7);
+    }
+
+    .avatar-dropdown {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(26, 26, 26, 0.95);
+      border: 1px solid var(--primary-color);
+      border-radius: 8px;
+      padding: 10px 0;
+      min-width: 200px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      display: none;
+      backdrop-filter: blur(10px);
+    }
+
+    .avatar-dropdown.show {
+      display: block;
+      animation: dropdownFadeIn 0.3s ease forwards;
+    }
+
+    .avatar-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .avatar-dropdown-item:hover {
+      background: rgba(255, 70, 85, 0.1);
+    }
+
+    .avatar-dropdown-item ion-icon {
+      font-size: 20px;
+      color: var(--primary-color);
+    }
+
+    .avatar-dropdown-divider {
+      height: 1px;
+      background: rgba(255, 70, 85, 0.2);
+      margin: 5px 0;
+    }
+
+    @keyframes dropdownFadeIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+  </style>
+
+  <!-- Auth Modal Styles -->
+  <style>
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: #1a1a1a;
+      padding: 30px;
+      border: 1px solid #333;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 8px;
+      color: #fff;
+      position: relative;
+      margin: 0 auto;
+      transform: translateY(0);
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 70, 85, 0.2);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .auth-tab.active {
+      color: #fff;
+      border-bottom: 2px solid #ff4655;
+    }
+
+    .auth-form {
+      display: none;
+      padding: 20px 0;
+    }
+
+    .auth-form.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .auth-form input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(255, 70, 85, 0.3);
+      border-radius: 8px;
+      background-color: rgba(26, 26, 26, 0.8);
+      color: #fff;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .auth-form input:focus {
+      outline: none;
+      border-color: #ff4655;
+      box-shadow: 0 0 0 2px rgba(255, 70, 85, 0.2);
+    }
+
+    .wallet-btn {
+      background-color: #ff4655;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .wallet-btn:hover {
+      background-color: #ff5f6d;
+      transform: translateY(-2px);
+    }
+
+    .social-login {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 20px 0;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 70, 85, 0.2);
+    }
+
+    .divider span {
+      padding: 0 10px;
+    }
+  </style>
+
+  <!-- Profile and Settings Styles -->
+  <style>
+    /* Profile Section Styles */
+    .profile-section {
+      background: rgba(26, 26, 26, 0.8);
+      border-radius: 15px;
+      padding: 30px;
+      margin: 30px auto;
+      max-width: 800px;
+      box-shadow: 0 0 20px rgba(255, 70, 85, 0.2);
+      border: 1px solid rgba(255, 70, 85, 0.3);
+    }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .profile-avatar {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--primary-color);
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .avatar-edit-btn:hover {
+      background: var(--secondary-color);
+      transform: scale(1.1);
+    }
+
+    .avatar-edit-btn ion-icon {
+      font-size: 20px;
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .profile-info h2 {
+      font-family: 'Russo One', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+
+    .profile-info p {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat span:first-child {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .stat span:last-child {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .settings-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+      padding: 10px 20px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Oxanium', sans-serif;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .settings-btn:hover {
+      background: var(--primary-color);
+      color: white;
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.5);
+    }
+
+    .settings-btn ion-icon {
+      font-size: 20px;
+    }
+
+    /* Settings Modal Styles */
+    .settings-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .settings-modal.show {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .settings-content {
+      background-color: #fff;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .settings-header h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #333;
+    }
+
+    .settings-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #666;
+    }
+
+    .settings-tabs {
+      display: flex;
+      padding: 0 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .settings-tab {
+      padding: 15px 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 1rem;
+      color: #666;
+      position: relative;
+    }
+
+    .settings-tab.active {
+      color: #007bff;
+    }
+
+    .settings-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background-color: #007bff;
+    }
+
+    .settings-body {
+      padding: 20px;
+    }
+
+    .settings-tab-content {
+      display: none;
+    }
+
+    .settings-tab-content.active {
+      display: block;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .form-group input[type="text"],
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Avatar Customization Styles */
+    .avatar-customization {
+      text-align: center;
+    }
+
+    .avatar-preview {
+      margin-bottom: 20px;
+    }
+
+    .avatar-preview img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 3px solid #007bff;
+    }
+
+    .avatar-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-option {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-option:hover {
+      border-color: var(--primary-color);
+      transform: scale(1.05);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 10px rgba(255, 70, 85, 0.5);
+    }
+
+    .avatar-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-preview {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin: 0 auto 20px;
+      border: 3px solid var(--primary-color);
+      box-shadow: 0 0 15px rgba(255, 70, 85, 0.3);
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-upload {
+      margin-bottom: 20px;
+    }
+
+    .avatar-upload p {
+      margin-bottom: 10px;
+      color: #666;
+    }
+
+    .upload-btn {
+      background-color: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .upload-btn:hover {
+      background-color: #e9ecef;
+    }
+
+    /* Button Styles */
+    .btn-primary {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background-color 0.3s;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Login</div>
+        <div class="auth-tab" data-tab="signup">Sign Up</div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="loginForm">
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit" class="wallet-btn">Login</button>
+        
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+        
+        <div class="social-login">
+          <button type="button" class="social-btn google" id="googleLogin">
+            <ion-icon name="logo-google"></ion-icon>
+            Continue with Google
+          </button>
+          <button type="button" class="social-btn discord" id="discordLogin">
+            <ion-icon name="logo-discord"></ion-icon>
+            Continue with Discord
+          </button>
+          <button type="button" class="social-btn apple" id="appleLogin">
+            <ion-icon name="logo-apple"></ion-icon>
+            Continue with Apple
+          </button>
+        </div>
+
+        <button type="button" class="wallet-btn" id="metamaskLogin">
+          Connect MetaMask
+        </button>
+        <button type="button" class="wallet-btn" id="trustWalletLogin">
+          Connect Trust Wallet
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form class="auth-form" id="signupForm">
+        <input type="text" placeholder="Username" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <input type="password" placeholder="Confirm Password" required>
+        <button type="submit" class="wallet-btn">Sign Up</button>
+        
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+        
+        <div class="social-login">
+          <button type="button" class="social-btn google" id="googleSignup">
+            <ion-icon name="logo-google"></ion-icon>
+            Continue with Google
+          </button>
+          <button type="button" class="social-btn discord" id="discordSignup">
+            <ion-icon name="logo-discord"></ion-icon>
+            Continue with Discord
+          </button>
+          <button type="button" class="social-btn apple" id="appleSignup">
+            <ion-icon name="logo-apple"></ion-icon>
+            Continue with Apple
+          </button>
+        </div>
+
+        <button type="button" class="wallet-btn" id="metamaskSignup">
+          Connect MetaMask
+        </button>
+        <button type="button" class="wallet-btn" id="trustWalletSignup">
+          Connect Trust Wallet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Login Button Handler -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const modal = document.getElementById('authModal');
+      const loginBtn = document.getElementById('loginBtn');
+      const closeBtn = document.querySelector('.close');
+      const authTabs = document.querySelectorAll('.auth-tab');
+      const authForms = document.querySelectorAll('.auth-form');
+
+      // Show modal when login button is clicked
+      loginBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        modal.classList.add('show');
+      });
+
+      // Close modal when clicking the close button
+      closeBtn.addEventListener('click', function() {
+        modal.classList.remove('show');
+      });
+
+      // Close modal when clicking outside
+      window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+          modal.classList.remove('show');
+        }
+      });
+
+      // Tab Switching
+      authTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const targetForm = tab.dataset.tab;
+          
+          // Update active tab
+          authTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          // Update active form
+          authForms.forEach(form => {
+            form.classList.remove('active');
+            if (form.id === `${targetForm}Form`) {
+              form.classList.add('active');
+            }
+          });
+        });
+      });
+    });
+  </script>
+
+  <!-- Music Controls -->
+  <div class="music-controls">
+    <button class="music-btn" id="playBtn">▶</button>
+    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+  </div>
+
+  <!-- Header -->
+  <header class="header active" data-header>
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="./assets/images/logo.svg" width="110" height="53" alt="GameHive home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+        <ul class="navbar-list">
+          <li class="navbar-item">
+            <a href="index.html" class="navbar-link" data-nav-link>home</a>
+          </li>
+          <li class="navbar-item">
+            <a href="index.html#tournament" class="navbar-link" data-nav-link>tournament</a>
+          </li>
+          <li class="navbar-item">
+            <a href="news.html" class="navbar-link" data-nav-link>news</a>
+          </li>
+          <li class="navbar-item">
+            <a href="contact.html" class="navbar-link" data-nav-link>contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <a href="#" class="btn" data-btn id="loginBtn">Login</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Enhanced Tournament Hero Section -->
+    <section class="tournament-hero">
+      <div class="hero-bg"></div>
+      <div class="particles" id="particles"></div>
+      
+      <div class="hero-content">
+        <h1 class="hero-title">Choose Your Game</h1>
+        <p class="hero-subtitle">Select a game to start creating your epic tournament</p>
+        
+        <div class="game-grid">
+          <div class="game-card" onclick="selectGame('valorant')">
+            <img src="./assets/images/games/valorant.jpg" alt="Valorant">
+            <div class="game-info">
+              <h3 class="game-title">Valorant</h3>
+              <p class="game-description">5v5 character-based tactical shooter with precise gunplay and unique agent abilities.</p>
+              <button class="select-game-btn">Select Game</button>
+            </div>
+          </div>
+
+          <div class="game-card" onclick="selectGame('cod')">
+            <img src="./assets/images/games/cod.jpg" alt="Call of Duty">
+            <div class="game-info">
+              <h3 class="game-title">Call of Duty</h3>
+              <p class="game-description">Fast-paced multiplayer action with both traditional modes and battle royale.</p>
+              <button class="select-game-btn">Select Game</button>
+            </div>
+          </div>
+
+          <div class="game-card" onclick="selectGame('bgmi')">
+            <img src="./assets/images/games/bgmi.jpg" alt="BGMI">
+            <div class="game-info">
+              <h3 class="game-title">BGMI</h3>
+              <p class="game-description">Strategic battle royale where 100 players fight for survival on diverse maps.</p>
+              <button class="select-game-btn">Select Game</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="profile-section">
+      <div class="profile-header">
+        <div class="profile-avatar" id="profileAvatarContainer">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=1" alt="Profile Avatar" id="profileAvatar">
+          <div class="avatar-dropdown" id="avatarDropdown">
+            <div class="avatar-dropdown-item" id="changeAvatarBtn">
+              <ion-icon name="camera-outline"></ion-icon>
+              Change Profile Picture
+            </div>
+            <div class="avatar-dropdown-divider"></div>
+            <div class="avatar-dropdown-item" id="openSettingsBtn">
+              <ion-icon name="settings-outline"></ion-icon>
+              Settings
+            </div>
+          </div>
+        </div>
+        <div class="profile-info">
+          <h2 id="profileUsername">Loading...</h2>
+          <p id="profileBio">Loading...</p>
+          <div class="profile-details">
+            <p><strong>Age:</strong> <span id="profileAge">Not set</span></p>
+            <p><strong>Email:</strong> <span id="profileEmail">Not set</span></p>
+          </div>
+        </div>
+        <button class="settings-btn" id="settingsBtn">
+          <ion-icon name="settings-outline"></ion-icon>
+          Customize Profile
+        </button>
+      </div>
+      <div class="profile-stats">
+        <div class="stat">
+          <span id="tournamentCount">0</span>
+          <span>Tournaments</span>
+        </div>
+        <div class="stat">
+          <span id="achievementCount">0</span>
+          <span>Achievements</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="settings-modal" id="settingsModal">
+    <div class="settings-content">
+      <div class="settings-header">
+        <h2>Customize Profile</h2>
+        <button class="close-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-tab="profile">Profile</button>
+        <button class="settings-tab" data-tab="avatar">Avatar</button>
+        <button class="settings-tab" data-tab="preferences">Preferences</button>
+      </div>
+      <div class="settings-body">
+        <form id="profileForm" class="settings-form active">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter your username">
+          </div>
+          <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" placeholder="Enter your age" min="13" max="120">
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your email">
+          </div>
+          <div class="form-group">
+            <label for="bio">Bio</label>
+            <textarea id="bio" placeholder="Tell us about yourself"></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="saveProfileBtn">Save Changes</button>
+        </form>
+        <form id="avatarForm" class="settings-form">
+          <div class="avatar-customization">
+            <div class="avatar-preview">
+              <img src="" alt="Avatar Preview" id="avatarPreview">
+            </div>
+            <div class="avatar-options">
+              <div class="avatar-option" data-avatar="default">
+                <img src="assets/images/avatars/default.png" alt="Default Avatar">
+              </div>
+              <div class="avatar-option" data-avatar="gaming">
+                <img src="assets/images/avatars/gaming.png" alt="Gaming Avatar">
+              </div>
+              <div class="avatar-option" data-avatar="pro">
+                <img src="assets/images/avatars/pro.png" alt="Pro Avatar">
+              </div>
+            </div>
+            <div class="avatar-upload">
+              <label for="avatarUpload" class="btn-secondary">Upload Custom Avatar</label>
+              <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="saveAvatarBtn">Save Avatar</button>
+        </form>
+        <form id="preferencesForm" class="settings-form">
+          <div class="form-group">
+            <label for="theme">Theme</label>
+            <select id="theme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="notifications">
+              Enable Notifications
+            </label>
+          </div>
+          <button type="button" class="btn-primary" id="savePreferencesBtn">Save Preferences</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" data-cursor></div>
+
+  <script>
+    // Music Player
+    const audio = new Audio('./assets/audio/gaming-theme.mp3');
+    const playBtn = document.getElementById('playBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+
+    // Set initial volume
+    audio.volume = volumeSlider.value;
+
+    // Handle play/pause
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = '⏸';
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+      }
+    });
+
+    // Handle volume change
+    volumeSlider.addEventListener('input', () => {
+      audio.volume = volumeSlider.value;
+    });
+
+    // Loop the music
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      audio.play();
+    });
+
+    // Create floating particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 50;
+
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        
+        // Random position
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        
+        // Random animation duration and delay
+        const duration = 15 + Math.random() * 10;
+        const delay = Math.random() * 5;
+        particle.style.animation = `float ${duration}s linear infinite`;
+        particle.style.animationDelay = `-${delay}s`;
+
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // Initialize particles
+    createParticles();
+
+    // Game selection handler with enhanced animation
+    function selectGame(game) {
+      // Store selected game
+      sessionStorage.setItem('selectedGame', game);
+      
+      // Animate transition
+      const cards = document.querySelectorAll('.game-card');
+      
+      // Fade out other cards
+      cards.forEach(card => {
+        if (!card.onclick.toString().includes(game)) {
+          gsap.to(card, {
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.5
+          });
+        }
+      });
+      
+      // Zoom in selected card
+      const selectedCard = document.querySelector(`.game-card[onclick*="${game}"]`);
+      gsap.to(selectedCard, {
+        scale: 1.1,
+        duration: 0.5,
+        onComplete: () => {
+          // Fade out entire page
+          gsap.to('.tournament-hero', {
+            opacity: 0,
+            duration: 0.5,
+            onComplete: () => {
+              // Redirect to tournament details page
+              window.location.href = `tournament-details.html?game=${game}`;
+            }
+          });
+        }
+      });
+    }
+
+    // Enhanced hover effects with GSAP
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        gsap.to(card.querySelector('img'), {
+          scale: 1.1,
+          duration: 0.5
+        });
+        gsap.to(card.querySelector('.game-info'), {
+          y: 0,
+          opacity: 1,
+          duration: 0.3
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        gsap.to(card.querySelector('img'), {
+          scale: 1,
+          duration: 0.5
+        });
+        gsap.to(card.querySelector('.game-info'), {
+          y: 20,
+          opacity: 0,
+          duration: 0.3
+        });
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Profile Elements
+      const profileAvatarContainer = document.getElementById('profileAvatarContainer');
+      const profileAvatar = document.getElementById('profileAvatar');
+      const profileUsername = document.getElementById('profileUsername');
+      const profileBio = document.getElementById('profileBio');
+      const profileAge = document.getElementById('profileAge');
+      const profileEmail = document.getElementById('profileEmail');
+      const tournamentCount = document.getElementById('tournamentCount');
+      const achievementCount = document.getElementById('achievementCount');
+
+      // Settings Modal Elements
+      const settingsModal = document.getElementById('settingsModal');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsTabs = document.querySelectorAll('.settings-tab');
+      const settingsForms = document.querySelectorAll('.settings-form');
+      
+      // Avatar Elements
+      const avatarOptions = document.querySelectorAll('.avatar-option');
+      const avatarUpload = document.getElementById('avatarUpload');
+      const avatarPreview = document.getElementById('avatarPreview');
+      const saveAvatarBtn = document.getElementById('saveAvatarBtn');
+      
+      // Profile Form Elements
+      const profileForm = document.getElementById('profileForm');
+      const saveProfileBtn = document.getElementById('saveProfileBtn');
+      
+      // Preferences Elements
+      const preferencesForm = document.getElementById('preferencesForm');
+      const savePreferencesBtn = document.getElementById('savePreferencesBtn');
+
+      // Profile Avatar Dropdown
+      const avatarDropdown = document.getElementById('avatarDropdown');
+      const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+
+      // Toggle dropdown
+      profileAvatarContainer.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.classList.toggle('show');
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', () => {
+        avatarDropdown.classList.remove('show');
+      });
+
+      // Prevent dropdown from closing when clicking inside
+      avatarDropdown.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      // Handle Change Profile Picture
+      changeAvatarBtn.addEventListener('click', () => {
+        avatarDropdown.classList.remove('show');
+        settingsModal.style.display = 'flex';
+        // Switch to avatar tab
+        settingsTabs.forEach(tab => {
+          if (tab.dataset.tab === 'avatar') {
+            tab.click();
+          }
+        });
+      });
+
+      // Handle Settings
+      openSettingsBtn.addEventListener('click', () => {
+        avatarDropdown.classList.remove('show');
+        settingsModal.style.display = 'flex';
+        // Switch to profile tab
+        settingsTabs.forEach(tab => {
+          if (tab.dataset.tab === 'profile') {
+            tab.click();
+          }
+        });
+      });
+
+      // Show Settings Modal
+      settingsBtn.addEventListener('click', () => {
+        settingsModal.style.display = 'flex';
+      });
+
+      // Hide Settings Modal
+      closeSettingsBtn.addEventListener('click', () => {
+        settingsModal.style.display = 'none';
+      });
+
+      // Close modal when clicking outside
+      window.addEventListener('click', (e) => {
+        if (e.target === settingsModal) {
+          settingsModal.style.display = 'none';
+        }
+      });
+
+      // Tab Switching
+      settingsTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          // Remove active class from all tabs and forms
+          settingsTabs.forEach(t => t.classList.remove('active'));
+          settingsForms.forEach(f => f.classList.remove('active'));
+          
+          // Add active class to clicked tab and corresponding form
+          tab.classList.add('active');
+          const formId = tab.dataset.tab + 'Form';
+          document.getElementById(formId).classList.add('active');
+        });
+      });
+
+      // Avatar Selection
+      avatarOptions.forEach(option => {
+        option.addEventListener('click', () => {
+          avatarOptions.forEach(opt => opt.classList.remove('selected'));
+          option.classList.add('selected');
+          
+          // Update preview
+          const selectedImg = option.querySelector('img');
+          avatarPreview.src = selectedImg.src;
+        });
+      });
+
+      // Avatar Upload
+      avatarUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.alt = 'Custom Avatar';
+            
+            // Update preview
+            avatarPreview.src = e.target.result;
+            
+            // Clear previous custom avatar if exists
+            const customAvatar = document.querySelector('.avatar-option[data-avatar="custom"]');
+            if (customAvatar) {
+              customAvatar.remove();
+            }
+            
+            // Create new custom avatar option
+            const newOption = document.createElement('div');
+            newOption.className = 'avatar-option selected';
+            newOption.dataset.avatar = 'custom';
+            newOption.appendChild(img);
+            
+            // Add to avatar options
+            document.querySelector('.avatar-options').appendChild(newOption);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // Save Profile Changes
+      saveProfileBtn.addEventListener('click', () => {
+        const username = document.getElementById('username').value;
+        const age = document.getElementById('age').value;
+        const email = document.getElementById('email').value;
+        const bio = document.getElementById('bio').value;
+        
+        // Update profile elements
+        if (username) profileUsername.textContent = username;
+        if (age) profileAge.textContent = age;
+        if (email) profileEmail.textContent = email;
+        if (bio) profileBio.textContent = bio;
+        
+        // Save to localStorage
+        const userData = {
+          username,
+          age,
+          email,
+          bio,
+          avatar: profileAvatar.src
+        };
+        localStorage.setItem('userData', JSON.stringify(userData));
+        
+        showNotification('Profile updated successfully!');
+      });
+
+      // Save Avatar Changes
+      saveAvatarBtn.addEventListener('click', () => {
+        const selectedAvatar = document.querySelector('.avatar-option.selected');
+        if (selectedAvatar) {
+          const avatarImg = selectedAvatar.querySelector('img');
+          profileAvatar.src = avatarImg.src;
+          
+          // Update localStorage
+          const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+          userData.avatar = avatarImg.src;
+          localStorage.setItem('userData', JSON.stringify(userData));
+          
+          showNotification('Avatar updated successfully!');
+        }
+      });
+
+      // Save Preferences
+      savePreferencesBtn.addEventListener('click', () => {
+        const theme = document.getElementById('theme').value;
+        const notifications = document.getElementById('notifications').checked;
+        
+        // Apply theme
+        document.body.className = theme;
+        
+        // Save to localStorage
+        const preferences = {
+          theme,
+          notifications
+        };
+        localStorage.setItem('preferences', JSON.stringify(preferences));
+        
+        // Handle notifications
+        if (notifications) {
+          if (Notification.permission !== 'granted') {
+            Notification.requestPermission();
+          }
+        }
+        
+        showNotification('Preferences saved successfully!');
+      });
+
+      // Load saved data
+      function loadUserData() {
+        const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        const preferences = JSON.parse(localStorage.getItem('preferences') || '{}');
+        
+        // Update profile
+        if (userData.username) profileUsername.textContent = userData.username;
+        if (userData.age) profileAge.textContent = userData.age;
+        if (userData.email) profileEmail.textContent = userData.email;
+        if (userData.bio) profileBio.textContent = userData.bio;
+        if (userData.avatar) profileAvatar.src = userData.avatar;
+        
+        // Update form fields
+        document.getElementById('username').value = userData.username || '';
+        document.getElementById('age').value = userData.age || '';
+        document.getElementById('email').value = userData.email || '';
+        document.getElementById('bio').value = userData.bio || '';
+        
+        // Apply preferences
+        if (preferences.theme) {
+          document.body.className = preferences.theme;
+          document.getElementById('theme').value = preferences.theme;
+        }
+        if (preferences.notifications !== undefined) {
+          document.getElementById('notifications').checked = preferences.notifications;
+        }
+      }
+
+      // Load data on page load
+      loadUserData();
+
+      // Notification Helper
+      function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 3000);
+      }
+    });
+  </script>
+
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <script src="js/userDataManager.js"></script>
+</body>
+
+</html> 

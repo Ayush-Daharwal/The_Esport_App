@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Arudem</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700&family=Work+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="./assets/css/style.css">
+  
+  <!-- GSAP for Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/ScrollTrigger.min.js"></script>
+
+  <!-- Auth Script -->
+  <script src="./js/auth.js"></script>
+
+  <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+  <style>
+    :root {
+      --primary-color: #ff4655;
+      --secondary-color: #0ff;
+      --background-dark: #0a0a0a;
+      --text-color: #fff;
+      --neon-glow: 0 0 10px var(--primary-color),
+                   0 0 20px var(--primary-color),
+                   0 0 30px var(--primary-color);
+    }
+
+    body {
+      background: var(--background-dark);
+      color: var(--text-color);
+      margin: 0;
+      font-family: 'Oxanium', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Profile Header */
+    .profile-header {
+      max-width: 1200px;
+      margin: 80px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .profile-avatar-large {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 3px solid var(--primary-color);
+      box-shadow: 0 0 20px rgba(255, 70, 85, 0.5);
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .profile-username {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .profile-username .verified-badge {
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+
+    .profile-stats {
+      display: flex;
+      gap: 30px;
+      margin: 20px 0;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .profile-bio {
+      margin: 20px 0;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .profile-actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .profile-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #ff5f6d;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 70, 85, 0.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+    }
+
+    /* Profile Tabs */
+    .profile-tabs {
+      max-width: 1200px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: center;
+    }
+
+    .profile-tab {
+      padding: 15px 30px;
+      cursor: pointer;
+      position: relative;
+      color: rgba(255, 255, 255, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .profile-tab.active {
+      color: white;
+    }
+
+    .profile-tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--primary-color);
+    }
+
+    /* Profile Content */
+    .profile-content {
+      max-width: 1200px;
+      margin: 0 auto 50px;
+      padding: 0 20px;
+    }
+
+    /* Posts Grid */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .post-card {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .post-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .post-card:hover .post-overlay {
+      opacity: 1;
+    }
+
+    .post-stats {
+      display: flex;
+      gap: 20px;
+      color: white;
+    }
+
+    .post-stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Tournaments Grid */
+    .tournaments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .tournament-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .tournament-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .tournament-banner {
+      height: 150px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .tournament-info {
+      padding: 20px;
+    }
+
+    .tournament-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .tournament-meta {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .tournament-status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-upcoming {
+      background: rgba(0, 255, 0, 0.2);
+      color: #0f0;
+    }
+
+    .status-ongoing {
+      background: rgba(255, 70, 85, 0.2);
+      color: #ff4655;
+    }
+
+    .status-completed {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    /* Achievements Grid */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .achievement-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .achievement-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .achievement-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 15px;
+      background: var(--primary-color);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .achievement-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .achievement-description {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Edit Profile Modal */
+    .edit-profile-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-profile-modal.show {
+      display: flex;
+    }
+
+    .edit-profile-content {
+      background: #1a1a1a;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      padding: 30px;
+      position: relative;
+    }
+
+    .edit-profile-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 24px;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .edit-profile-title {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .edit-profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .form-input {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 70, 85, 0.3);
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid var(--primary-color);
+    }
+
+    .avatar-upload-btn {
+      padding: 8px 15px;
+      background: transparent;
+      border: 1px solid var(--primary-color);
+      color: var(--primary-color);
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .profile-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .profile-stats {
+        justify-content: center;
+      }
+
+      .profile-actions {
+        justify-content: center;
+      }
+
+      .profile-tabs {
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-bottom: 5px;
+      }
+
+      .profile-tab {
+        white-space: nowrap;
+      }
+    }
+
+    /* Notification Styles */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 8px;
+      background: #1a1a1a;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .notification.success {
+      border-left: 4px solid #0f0;
+    }
+
+    .notification.error {
+      border-left: 4px solid #f00;
+    }
+
+    .notification.info {
+      border-left: 4px solid #0ff;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header active" data-header>
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="./assets/images/logo.svg" width="110" height="53" alt="GameHive home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+        <ul class="navbar-list">
+          <li class="navbar-item">
+            <a href="index.html" class="navbar-link" data-nav-link>home</a>
+          </li>
+          <li class="navbar-item">
+            <a href="index.html#tournament" class="navbar-link" data-nav-link>tournament</a>
+          </li>
+          <li class="navbar-item">
+            <a href="news.html" class="navbar-link" data-nav-link>news</a>
+          </li>
+          <li class="navbar-item">
+            <a href="contact.html" class="navbar-link" data-nav-link>contact</a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- User Profile Section -->
+      <div class="user-profile">
+        <div class="profile-avatar"></div>
+        <span class="username">Guest</span>
+        <div class="wallet-balance">0 ETH</div>
+      </div>
+
+      <a href="#" class="btn" data-btn id="loginBtn">Login</a>
+    </div>
+  </header>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Login</div>
+        <div class="auth-tab" data-tab="signup">Sign Up</div>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form active" id="loginForm">
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <button type="submit" class="wallet-btn">Login</button>
+        
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+        
+        <div class="social-login">
+          <button type="button" class="social-btn google" id="googleLogin">
+            <ion-icon name="logo-google"></ion-icon>
+            Continue with Google
+          </button>
+          <button type="button" class="social-btn discord" id="discordLogin">
+            <ion-icon name="logo-discord"></ion-icon>
+            Continue with Discord
+          </button>
+          <button type="button" class="social-btn apple" id="appleLogin">
+            <ion-icon name="logo-apple"></ion-icon>
+            Continue with Apple
+          </button>
+        </div>
+
+        <button type="button" class="wallet-btn" id="metamaskLogin">
+          Connect MetaMask
+        </button>
+        <button type="button" class="wallet-btn" id="trustWalletLogin">
+          Connect Trust Wallet
+        </button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form class="auth-form" id="signupForm">
+        <input type="text" placeholder="Username" required>
+        <input type="email" placeholder="Email" required>
+        <input type="password" placeholder="Password" required>
+        <input type="password" placeholder="Confirm Password" required>
+        <button type="submit" class="wallet-btn">Sign Up</button>
+        
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+        
+        <div class="social-login">
+          <button type="button" class="social-btn google" id="googleSignup">
+            <ion-icon name="logo-google"></ion-icon>
+            Continue with Google
+          </button>
+          <button type="button" class="social-btn discord" id="discordSignup">
+            <ion-icon name="logo-discord"></ion-icon>
+            Continue with Discord
+          </button>
+          <button type="button" class="social-btn apple" id="appleSignup">
+            <ion-icon name="logo-apple"></ion-icon>
+            Continue with Apple
+          </button>
+        </div>
+
+        <button type="button" class="wallet-btn" id="metamaskSignup">
+          Connect MetaMask
+        </button>
+        <button type="button" class="wallet-btn" id="trustWalletSignup">
+          Connect Trust Wallet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="edit-profile-modal" id="editProfileModal">
+    <div class="edit-profile-content">
+      <span class="edit-profile-close">&times;</span>
+      <h2 class="edit-profile-title">Edit Profile</h2>
+      
+      <form class="edit-profile-form" id="editProfileForm">
+        <div class="avatar-upload">
+          <div class="avatar-preview" id="avatarPreview"></div>
+          <button type="button" class="avatar-upload-btn" id="avatarUploadBtn">Change Avatar</button>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="editUsername">Username</label>
+          <input type="text" id="editUsername" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="editBio">Bio</label>
+          <textarea id="editBio" class="form-input form-textarea"></textarea>
+        </div>
+        
+        <button type="submit" class="profile-btn btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <main>
+    <!-- Profile Header -->
+    <section class="profile-header">
+      <div class="profile-avatar-large" id="profileAvatarLarge"></div>
+      
+      <div class="profile-info">
+        <h1 class="profile-username">
+          <span id="profileUsername">Username</span>
+          <span class="verified-badge" id="verifiedBadge" style="display: none;">✓</span>
+        </h1>
+        
+        <div class="profile-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="postsCount">0</span>
+            <span class="stat-label">Posts</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="followersCount">0</span>
+            <span class="stat-label">Followers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="followingCount">0</span>
+            <span class="stat-label">Following</span>
+          </div>
+        </div>
+        
+        <p class="profile-bio" id="profileBio">No bio yet</p>
+        
+        <div class="profile-actions">
+          <button class="profile-btn btn-primary" id="editProfileBtn">Edit Profile</button>
+          <button class="profile-btn btn-secondary" id="shareProfileBtn">Share Profile</button>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Profile Tabs -->
+    <div class="profile-tabs">
+      <div class="profile-tab active" data-tab="posts">
+        <ion-icon name="grid-outline"></ion-icon> Posts
+      </div>
+      <div class="profile-tab" data-tab="tournaments">
+        <ion-icon name="trophy-outline"></ion-icon> Tournaments
+      </div>
+      <div class="profile-tab" data-tab="achievements">
+        <ion-icon name="ribbon-outline"></ion-icon> Achievements
+      </div>
+    </div>
+    
+    <!-- Profile Content -->
+    <div class="profile-content">
+      <!-- Posts Tab -->
+      <div class="tab-content active" id="postsTab">
+        <div class="posts-grid" id="postsGrid">
+          <!-- Posts will be dynamically added here -->
+          <div class="post-card">
+            <img src="./assets/images/games/valorant.jpg" alt="Post" class="post-image">
+            <div class="post-overlay">
+              <div class="post-stats">
+                <div class="post-stat">
+                  <ion-icon name="heart-outline"></ion-icon>
+                  <span>42</span>
+                </div>
+                <div class="post-stat">
+                  <ion-icon name="chatbubble-outline"></ion-icon>
+                  <span>12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="post-card">
+            <img src="./assets/images/games/cod.jpg" alt="Post" class="post-image">
+            <div class="post-overlay">
+              <div class="post-stats">
+                <div class="post-stat">
+                  <ion-icon name="heart-outline"></ion-icon>
+                  <span>38</span>
+                </div>
+                <div class="post-stat">
+                  <ion-icon name="chatbubble-outline"></ion-icon>
+                  <span>7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="post-card">
+            <img src="./assets/images/games/bgmi.jpg" alt="Post" class="post-image">
+            <div class="post-overlay">
+              <div class="post-stats">
+                <div class="post-stat">
+                  <ion-icon name="heart-outline"></ion-icon>
+                  <span>56</span>
+                </div>
+                <div class="post-stat">
+                  <ion-icon name="chatbubble-outline"></ion-icon>
+                  <span>9</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Tournaments Tab -->
+      <div class="tab-content" id="tournamentsTab">
+        <div class="tournaments-grid" id="tournamentsGrid">
+          <!-- Tournaments will be dynamically added here -->
+          <div class="tournament-card">
+            <div class="tournament-banner" style="background-image: url('./assets/images/games/valorant.jpg')"></div>
+            <div class="tournament-info">
+              <h3 class="tournament-title">Valorant Championship 2024</h3>
+              <div class="tournament-meta">
+                <span>May 15, 2024</span>
+                <span>Prize: $10,000</span>
+              </div>
+              <span class="tournament-status status-upcoming">Upcoming</span>
+            </div>
+          </div>
+          
+          <div class="tournament-card">
+            <div class="tournament-banner" style="background-image: url('./assets/images/games/cod.jpg')"></div>
+            <div class="tournament-info">
+              <h3 class="tournament-title">Call of Duty League</h3>
+              <div class="tournament-meta">
+                <span>June 1, 2024</span>
+                <span>Prize: $15,000</span>
+              </div>
+              <span class="tournament-status status-upcoming">Upcoming</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Achievements Tab -->
+      <div class="tab-content" id="achievementsTab">
+        <div class="achievements-grid" id="achievementsGrid">
+          <!-- Achievements will be dynamically added here -->
+          <div class="achievement-card">
+            <div class="achievement-icon">
+              <ion-icon name="trophy-outline"></ion-icon>
+            </div>
+            <h3 class="achievement-title">First Victory</h3>
+            <p class="achievement-description">Win your first tournament</p>
+          </div>
+          
+          <div class="achievement-card">
+            <div class="achievement-icon">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+            <h3 class="achievement-title">Social Butterfly</h3>
+            <p class="achievement-description">Reach 100 followers</p>
+          </div>
+          
+          <div class="achievement-card">
+            <div class="achievement-icon">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+            <h3 class="achievement-title">High Roller</h3>
+            <p class="achievement-description">Earn 1 ETH in winnings</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Ionicon Script -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+  <!-- Profile Script -->
+  <script src="./js/profile.js"></script>
+</body>
+
+</html> 
